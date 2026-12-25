@@ -58,3 +58,11 @@ For documentation changes, verify every command, feature statement, and screensh
 - Modification approval does not authorize a commit or push.
 - Push directly to `origin/main` only when explicitly requested.
 - Do not create a branch or pull request unless explicitly requested.
+
+## Principles
+
+Read the matching file before changing that area, and update it in the same change when a principle changes. Items under "To confirm" are not settled: ask.
+
+- `docs/PRODUCT.md`: features, reminders, wording.
+- `docs/DESIGN.md`: Mac and web UI.
+- `docs/SECURITY.md`: storage, network, auth, RLS, releases.
