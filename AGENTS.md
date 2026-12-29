@@ -31,7 +31,7 @@ These instructions add Perch-specific context to the global Codex guidance. Do n
 
 ## Commands and Verification
 
-`.claude/skills/verify/SKILL.md` lists the checks; CI runs them on every pull request.
+`.claude/skills/verify/SKILL.md` lists the checks; CI runs the automated ones on every pull request.
 
 After Swift changes:
 

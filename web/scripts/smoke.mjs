@@ -8,46 +8,46 @@ const base = `http://127.0.0.1:${port}`;
 const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
 
 const server = spawn(process.execPath, [next, "start", "-p", String(port), "-H", "127.0.0.1"], {
-    stdio: ["ignore", "ignore", "inherit"],
+    stdio: ["ignore", "pipe", "inherit"],
 });
 
-let exited = false;
-server.on("exit", () => {
-    exited = true;
-});
-
-async function waitForServer() {
-    for (let attempt = 0; attempt < 60; attempt += 1) {
-        if (exited) {
-            throw new Error("next start exited early (is the port in use?)");
-        }
-        try {
-            await fetch(base);
-            return;
-        } catch {
-            await new Promise((resolve) => setTimeout(resolve, 500));
-        }
-    }
-    throw new Error("next start did not respond within 30 seconds");
+// Wait for our own server to say it is ready, so another process already
+// listening on the port cannot answer the checks in its place.
+function waitForServer() {
+    return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("next start was not ready within 30 seconds")), 30_000);
+        let output = "";
+        server.stdout.on("data", (chunk) => {
+            output += chunk;
+            if (output.includes("Ready")) {
+                clearTimeout(timer);
+                resolve();
+            }
+        });
+        server.on("exit", () => {
+            clearTimeout(timer);
+            reject(new Error("next start exited early (is the port in use?)"));
+        });
+    });
 }
 
 const checks = [
-    { path: "/", status: [200] },
-    { path: "/login", status: [200] },
-    { path: "/signup", status: [200] },
-    { path: "/forgot-password", status: [200] },
-    { path: "/update-password", status: [200] },
+    { path: "/", expected: [200] },
+    { path: "/login", expected: [200] },
+    { path: "/signup", expected: [200] },
+    { path: "/forgot-password", expected: [200] },
+    { path: "/update-password", expected: [200] },
     // 200 without Supabase settings, redirect to /login with them.
-    { path: "/app", status: [200, 307] },
-    { path: "/auth/callback", status: [307] },
+    { path: "/app", expected: [200, 307] },
+    { path: "/auth/callback", expected: [307] },
 ];
 
 let failures = 0;
 try {
     await waitForServer();
-    for (const { path, status } of checks) {
-        const response = await fetch(base + path, { redirect: "manual" });
-        const ok = status.includes(response.status);
+    for (const { path, expected } of checks) {
+        const response = await fetch(base + path, { redirect: "manual", signal: AbortSignal.timeout(10_000) });
+        const ok = expected.includes(response.status);
         failures += ok ? 0 : 1;
         console.log(`${ok ? "ok  " : "FAIL"} ${response.status} ${path}`);
     }
