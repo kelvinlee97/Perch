@@ -10,6 +10,8 @@ final class BirdWidgetButton: NSButton {
     private var phase: CGFloat = 0
     private var isHovering = false
     private var clickPulse: CGFloat = 0
+    /// Follows the macOS Reduce Motion setting; replaceable in tests.
+    var prefersReducedMotion: () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
     var isQuietMode = false {
         didSet {
             guard isQuietMode != oldValue else { return }
@@ -67,7 +69,7 @@ final class BirdWidgetButton: NSButton {
     }
 
     override func mouseUp(with event: NSEvent) {
-        if !isQuietMode {
+        if !isQuietMode && !prefersReducedMotion() {
             clickPulse = 1
         }
         super.mouseUp(with: event)
@@ -110,8 +112,16 @@ final class BirdWidgetButton: NSButton {
         animationTimer = timer
     }
 
-    @objc private func advanceAnimation() {
+    @objc func advanceAnimation() {
         guard !isQuietMode else { return }
+        if prefersReducedMotion() {
+            if phase != 0 || clickPulse != 0 {
+                phase = 0
+                clickPulse = 0
+                needsDisplay = true
+            }
+            return
+        }
         phase += 0.16
         clickPulse = max(0, clickPulse - 0.12)
         needsDisplay = true

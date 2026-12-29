@@ -15,6 +15,7 @@ All notable changes to Perch are documented in this file.
 - A separate web workspace (`web/`) with email accounts and its own cloud data. It does not sync with the Mac app.
 - Reminders after today are listed under "Later" instead of being mixed into "Today".
 - A privacy page for the web workspace.
+- The bird holds still when the macOS Reduce Motion setting is on.
 - A Developer ID, notarization, stapling, DMG, and Gatekeeper release workflow.
 
 ### Privacy
