@@ -1,0 +1,21 @@
+name: QA probe (temporary, do not merge)
+
+on:
+  push:
+    branches: [kelvin/project-thread-mejk73]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Package an isolated QA build
+        run: PERCH_BUNDLE_ID=com.example.perch.qa zsh Scripts/package-app.zsh
+      - name: Build the UI driver
+        run: swiftc -O .github/qa/ui.swift -o /tmp/ui
+      - name: Run acceptance checks
+        run: python3 .github/qa/run.py
