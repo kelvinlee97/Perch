@@ -44,3 +44,6 @@ Check English and Chinese, a very long title, an empty list and several due task
 
 - Web workspace controls are 22–32px high and use a paler focus ring.
 - The Mac reminder card has no keyboard shortcuts.
+- Web task actions report errors in a toast, not next to the action.
+- The web delete dialog does not say that deletion cannot be undone.
+- Web dialog and sheet overlays blur the page behind them.
