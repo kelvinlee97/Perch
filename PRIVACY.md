@@ -39,7 +39,7 @@ It stores:
 
 - Your email address and sign-in credentials, handled by Supabase Auth.
 - Your tasks: title, creation time, reminder time and status, stored in a Supabase database.
-- Session cookies that keep you signed in, and your language choice in the browser's local storage.
+- Session cookies that keep you signed in, your language choice in the browser's local storage, and a cookie remembering whether the sidebar is open.
 
 Supabase hosts accounts and data, and Vercel hosts the website. Both can technically access data they process, including ordinary server logs. Tasks are not end-to-end encrypted. Perch adds no analytics or advertising.
 

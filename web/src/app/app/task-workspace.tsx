@@ -506,6 +506,9 @@ function WorkspaceSidebar({
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="workspace-sidebar-footer">
+        <SidebarMenuButton render={<Link href="/privacy" />}>
+          <span>隐私说明</span>
+        </SidebarMenuButton>
         <form action={signOut}>
           <SidebarMenuButton type="submit">
             <LogOut aria-hidden="true" />

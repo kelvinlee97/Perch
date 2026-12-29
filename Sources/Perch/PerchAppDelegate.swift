@@ -10,6 +10,7 @@ final class PerchAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate 
     private var statusItem: NSStatusItem?
     private var taskRepository: TaskRepository?
     private var reminderTimer: Timer?
+    private var currentDay = Calendar.current.startOfDay(for: .now)
     private var presentedReminderSignature: String?
     private let shortcutStore = ShortcutStore()
     private let appPreferences = AppPreferences()
@@ -432,6 +433,12 @@ final class PerchAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate 
     }
 
     @objc private func checkDueReminders() {
+        // Today and Later depend on the date, so redraw an open workspace after midnight.
+        let day = Calendar.current.startOfDay(for: .now)
+        if day != currentDay {
+            currentDay = day
+            (workspaceWindow?.contentView as? TodoWorkspaceView)?.reload()
+        }
         updateDueReminder()
     }
 

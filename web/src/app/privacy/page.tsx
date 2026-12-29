@@ -19,7 +19,7 @@ export default function PrivacyPage() {
                 <ul>
                     <li>邮箱和登录凭据，由 Supabase Auth 处理。</li>
                     <li>待办的标题、创建时间、提醒时间和状态。</li>
-                    <li>保持登录用的 cookie，以及浏览器里保存的语言选择。</li>
+                    <li>保持登录用的 cookie、记住侧栏开合的 cookie，以及浏览器里保存的语言选择。</li>
                 </ul>
                 <h2>谁能接触到</h2>
                 <p>账号和数据托管在 Supabase，网站托管在 Vercel。两者在技术上可以接触它们处理的数据，包括常规服务器日志。待办没有端到端加密。Perch 没有加入统计或广告。</p>
@@ -34,7 +34,7 @@ export default function PrivacyPage() {
                 <ul>
                     <li>Your email address and sign-in credentials, handled by Supabase Auth.</li>
                     <li>Task titles, creation times, reminder times and status.</li>
-                    <li>Cookies that keep you signed in, and your language choice in the browser.</li>
+                    <li>Cookies that keep you signed in and remember whether the sidebar is open, and your language choice in the browser.</li>
                 </ul>
                 <h2>Who can access it</h2>
                 <p>Supabase hosts accounts and data, and Vercel hosts the website. Both can technically access data they process, including ordinary server logs. Tasks are not end-to-end encrypted. Perch adds no analytics or advertising.</p>
