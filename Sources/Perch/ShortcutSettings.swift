@@ -88,7 +88,8 @@ final class ShortcutStore {
 
     private var shortcuts: [ShortcutAction: KeyboardShortcut] {
         guard let data = defaults.data(forKey: storageKey),
-              let saved = try? JSONDecoder().decode([ShortcutAction: KeyboardShortcut].self, from: data) else {
+            let saved = try? JSONDecoder().decode([ShortcutAction: KeyboardShortcut].self, from: data)
+        else {
             return [:]
         }
         return saved
@@ -172,7 +173,7 @@ final class ShortcutSettingsView: NSView {
             messageLabel.leadingAnchor.constraint(equalTo: title.leadingAnchor),
             messageLabel.topAnchor.constraint(equalTo: rows.bottomAnchor, constant: 10),
             resetButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -28),
-            resetButton.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -24)
+            resetButton.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -24),
         ])
     }
 
@@ -248,8 +249,9 @@ private final class ShortcutRecorderButton: NSButton {
 
     override func keyDown(with event: NSEvent) {
         guard let characters = event.charactersIgnoringModifiers?.lowercased(),
-              characters.count == 1,
-              !event.modifierFlags.intersection(.deviceIndependentFlagsMask).isEmpty else {
+            characters.count == 1,
+            !event.modifierFlags.intersection(.deviceIndependentFlagsMask).isEmpty
+        else {
             NSSound.beep()
             restoreShortcut()
             return

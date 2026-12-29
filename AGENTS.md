@@ -18,7 +18,7 @@ These instructions add Perch-specific context to the global Codex guidance. Do n
 - Do not add dependencies or architecture layers without explaining why the existing stack cannot meet the requirement cleanly.
 - Use four-space indentation, `UpperCamelCase` for types, and `lowerCamelCase` for methods and properties.
 - Name a Swift file after its primary type where practical.
-- No formatter or linter is currently configured.
+- Lint Swift with `swift format lint --strict` (settings in `.swift-format`); lint `web/` with ESLint.
 
 ## Engineering Preferences
 
@@ -31,14 +31,23 @@ These instructions add Perch-specific context to the global Codex guidance. Do n
 
 ## Commands and Verification
 
+`.claude/skills/verify/SKILL.md` lists the checks; CI runs them on every pull request.
+
 After Swift changes:
 
 ```zsh
+swift format lint --strict -r Sources Tests Package.swift
 swift build
 zsh Scripts/test.zsh
 ```
 
 For UI changes, launch Perch and exercise the affected interaction.
+
+After web changes:
+
+```zsh
+cd web && npm ci && npm run verify
+```
 
 After packaging changes:
 

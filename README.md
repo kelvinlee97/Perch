@@ -60,6 +60,7 @@ The local build is ad hoc signed so macOS can verify that the bundle is internal
 ## Development
 
 ```zsh
+swift format lint --strict -r Sources Tests Package.swift
 swift build
 zsh Scripts/test.zsh
 ```
