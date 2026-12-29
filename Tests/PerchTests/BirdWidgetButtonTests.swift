@@ -34,6 +34,21 @@ struct BirdWidgetButtonTests {
         let button = BirdWidgetButton(frame: NSRect(x: 0, y: 0, width: 88, height: 88))
         button.prefersReducedMotion = { true }
         let resting = try renderedPNG(of: button)
+        let mouseUp = try #require(
+            NSEvent.mouseEvent(
+                with: .leftMouseUp,
+                location: .zero,
+                modifierFlags: [],
+                timestamp: 0,
+                windowNumber: 0,
+                context: nil,
+                eventNumber: 1,
+                clickCount: 1,
+                pressure: 0
+            ))
+
+        button.mouseUp(with: mouseUp)
+        #expect(try renderedPNG(of: button) == resting)
 
         for _ in 0..<10 {
             button.advanceAnimation()

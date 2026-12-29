@@ -69,7 +69,7 @@ final class BirdWidgetButton: NSButton {
     }
 
     override func mouseUp(with event: NSEvent) {
-        if !isQuietMode {
+        if !isQuietMode && !prefersReducedMotion() {
             clickPulse = 1
         }
         super.mouseUp(with: event)
