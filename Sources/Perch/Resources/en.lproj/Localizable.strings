@@ -69,6 +69,7 @@
 /* Workspace */
 "收集箱" = "Inbox";
 "今天" = "Today";
+"之后" = "Later";
 "已完成" = "Completed";
 "隐藏已完成" = "Hide Completed";
 "显示已完成" = "Show Completed";

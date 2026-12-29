@@ -1,5 +1,9 @@
 # Implementation Plan: Perch macOS MVP
 
+## Status (2026-12-29)
+
+Phases 1 and 2 are implemented; their manual checks are still open (see `todo.md`). Not built: quiet hours, bird settings, a global quick-capture shortcut, and a signed, notarized download. A web workspace also exists in `web/`; this plan covers the Mac app only.
+
 ## Overview
 
 Build a local-first macOS desktop companion for capturing short to-dos and gently surfacing a single due reminder. The app consists of a transparent desktop bird, a compact task panel, and a minimal settings window. The first release validates one loop: capture a task, schedule it, see it at the right time, then complete or defer it.

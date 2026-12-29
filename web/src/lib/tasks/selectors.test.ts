@@ -83,4 +83,19 @@ describe("task selectors", () => {
         expect(result.dueTask?.title).toBe("Due");
         expect(result.additionalDueCount).toBe(0);
     });
+
+    it("separates reminders after today from today's and overdue ones", () => {
+        const now = new Date(2026, 7, 25, 15, 0);
+        const at = (day: number, hour: number, minute = 0) =>
+            new Date(2026, 7, day, hour, minute).toISOString();
+        const result = workspaceSections([
+            task({ title: "Overdue", status: "today", reminderAt: at(24, 9) }),
+            task({ title: "Tonight", status: "today", reminderAt: at(25, 23, 59) }),
+            task({ title: "Midnight", status: "today", reminderAt: at(26, 0) }),
+            task({ title: "Tomorrow", status: "today", reminderAt: at(26, 9) }),
+        ], now);
+
+        expect(result.today.map(({ title }) => title)).toEqual(["Overdue", "Tonight"]);
+        expect(result.later.map(({ title }) => title)).toEqual(["Midnight", "Tomorrow"]);
+    });
 });

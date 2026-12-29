@@ -37,6 +37,7 @@ const checks = [
     { path: "/signup", expected: [200] },
     { path: "/forgot-password", expected: [200] },
     { path: "/update-password", expected: [200] },
+    { path: "/privacy", expected: [200] },
     // 200 without Supabase settings, redirect to /login with them.
     { path: "/app", expected: [200, 307] },
     { path: "/auth/callback", expected: [307] },

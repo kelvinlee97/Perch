@@ -47,6 +47,17 @@ enum QuickReminder {
     }
 }
 
+extension Task {
+    /// True when the reminder is after today, so it belongs under "Later".
+    func isLater(than now: Date = .now, calendar: Calendar = .current) -> Bool {
+        guard status == .today, let reminderAt else {
+            return false
+        }
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now))!
+        return reminderAt >= tomorrow
+    }
+}
+
 enum ReminderQueue {
     static func nextDueTask(from tasks: [Task], now: Date) -> Task? {
         dueTasks(from: tasks, now: now).first
