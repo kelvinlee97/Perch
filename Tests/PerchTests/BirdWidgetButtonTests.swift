@@ -29,6 +29,20 @@ struct BirdWidgetButtonTests {
     }
 
     @MainActor
+    @Test("The bird holds still when Reduce Motion is on")
+    func reduceMotionStopsAnimation() throws {
+        let button = BirdWidgetButton(frame: NSRect(x: 0, y: 0, width: 88, height: 88))
+        button.prefersReducedMotion = { true }
+        let resting = try renderedPNG(of: button)
+
+        for _ in 0..<10 {
+            button.advanceAnimation()
+        }
+
+        #expect(try renderedPNG(of: button) == resting)
+    }
+
+    @MainActor
     private func renderedPNG(of button: BirdWidgetButton) throws -> Data {
         let representation = try #require(button.bitmapImageRepForCachingDisplay(in: button.bounds))
         button.cacheDisplay(in: button.bounds, to: representation)
