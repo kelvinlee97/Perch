@@ -32,6 +32,7 @@ No need for encryption at rest, app passwords or tamper detection.
 - In-app redirect paths are fixed. The host in auth emails must be one of our own URLs, so Supabase's redirect allow list must contain only those (check it in the dashboard).
 - Show our own error messages, not raw provider errors. Password reset does not reveal whether an email is registered.
 - Render task titles as text, never as HTML.
+- A new stored field, cookie or third-party service updates `PRIVACY.md` and `web/src/app/privacy` in the same change.
 
 ## Accepted risks
 

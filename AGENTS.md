@@ -70,7 +70,7 @@ For documentation changes, verify every command, feature statement, and screensh
 
 ## Principles
 
-Read the matching file before changing that area, and update it in the same change when a principle changes. Items under "To confirm" are not settled: ask.
+Read the matching file before changing that area, and update it in the same change when a principle changes.
 
 - `docs/PRODUCT.md`: features, reminders, wording.
 - `docs/DESIGN.md`: Mac and web UI.

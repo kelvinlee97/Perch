@@ -8,7 +8,7 @@ Calm, small and a little warm. The bird gives it personality, so the rest of the
 
 1. **Use AppKit controls, system fonts and system colors.** They bring light and dark mode and accessibility with them. Add a custom color only for the brand mark.
 2. **The bird stays out of the way:** 88 × 88 points, bottom-right corner, no text at rest.
-3. **Motion is small.** Idle movement is a slight bob. Nothing flashes, bounces for attention or crosses the screen.
+3. **Motion is small.** Idle movement is a slight bob. Nothing flashes, bounces for attention or crosses the screen. With macOS Reduce Motion on, the bird holds still.
 4. **The reminder card has one job.** Task title, what to do with it, and a count of what is waiting. 14pt corners on popover material.
 5. **Confirm deletion** and say it cannot be undone. Do not confirm anything reversible.
 6. **Errors appear next to the action,** in plain words.
@@ -44,7 +44,3 @@ Check English and Chinese, a very long title, an empty list and several due task
 
 - Web workspace controls are 22–32px high and use a paler focus ring.
 - The Mac reminder card has no keyboard shortcuts.
-
-## To confirm with Kelvin
-
-- Should the bird also stop moving when macOS Reduce Motion is on? Today only pausing reminders stops it.
