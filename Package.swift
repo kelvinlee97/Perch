@@ -6,7 +6,7 @@ let package = Package(
     defaultLocalization: "en",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "Perch", targets: ["Perch"]),
+        .executable(name: "Perch", targets: ["Perch"])
     ],
     targets: [
         .executableTarget(
