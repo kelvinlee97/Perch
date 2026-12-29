@@ -12,8 +12,11 @@ All notable changes to Perch are documented in this file.
 - A single-task due reminder with completion, defer, and delete actions.
 - A persistent menu command to pause reminders and bird animation immediately.
 - A three-step first-run guide.
+- A separate web workspace (`web/`) with email accounts and its own cloud data. It does not sync with the Mac app.
+- Reminders after today are listed under "Later" instead of being mixed into "Today".
+- A privacy page for the web workspace.
 - A Developer ID, notarization, stapling, DMG, and Gatekeeper release workflow.
 
 ### Privacy
 
-- Perch does not require an account or transmit task and usage data.
+- The Mac app does not require an account or transmit task and usage data.

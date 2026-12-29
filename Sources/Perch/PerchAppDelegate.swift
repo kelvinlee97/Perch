@@ -10,6 +10,7 @@ final class PerchAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate 
     private var statusItem: NSStatusItem?
     private var taskRepository: TaskRepository?
     private var reminderTimer: Timer?
+    private var currentDay = Calendar.current.startOfDay(for: .now)
     private var presentedReminderSignature: String?
     private let shortcutStore = ShortcutStore()
     private let appPreferences = AppPreferences()
@@ -432,6 +433,12 @@ final class PerchAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate 
     }
 
     @objc private func checkDueReminders() {
+        // Today and Later depend on the date, so redraw an open workspace after midnight.
+        let day = Calendar.current.startOfDay(for: .now)
+        if day != currentDay {
+            currentDay = day
+            (workspaceWindow?.contentView as? TodoWorkspaceView)?.reload()
+        }
         updateDueReminder()
     }
 
@@ -1010,14 +1017,14 @@ private final class TodoWorkspaceView: NSView {
     private func refresh() {
         titleLabel.stringValue = selectedSection.title
         let tasks = taskProvider()
-        let sectionCount = tasks.filter { $0.status == selectedSection.status }.count
+        let sectionCount = tasks.filter { $0.status == selectedSection.status && !$0.isLater() }.count
         subtitleLabel.stringValue = subtitle(for: selectedSection, count: sectionCount)
         updateReminderButtons()
         updateCompanionMessage()
         selectedTaskIDs.formIntersection(Set(tasks.map(\.id)))
         updateBatchDeleteButton()
         Section.allCases.forEach { section in
-            let count = tasks.filter { $0.status == section.status }.count
+            let count = tasks.filter { $0.status == section.status && !$0.isLater() }.count
             sectionButtons[section]?.title = "\(section.title)  \(count)"
             sectionButtons[section]?.contentTintColor = section == selectedSection ? .controlAccentColor : .secondaryLabelColor
             sectionButtons[section]?.state = section == selectedSection ? .on : .off
@@ -1049,7 +1056,15 @@ private final class TodoWorkspaceView: NSView {
             return
         }
 
-        visibleTasks.forEach { task in
+        let laterTasks = visibleTasks.filter { $0.isLater() }
+        let orderedTasks = visibleTasks.filter { !$0.isLater() } + laterTasks
+        orderedTasks.forEach { task in
+            if task.id == laterTasks.first?.id {
+                let heading = NSTextField(labelWithString: perchLocalized("之后"))
+                heading.font = .systemFont(ofSize: 13, weight: .semibold)
+                heading.textColor = .secondaryLabelColor
+                taskStack.addArrangedSubview(heading)
+            }
             let row = TaskRowView(
                 task: task,
                 isSelecting: isSelecting,

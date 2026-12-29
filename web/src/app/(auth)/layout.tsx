@@ -56,6 +56,9 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         <Link href="/" className="auth-home-link">
           {content.home}
         </Link>
+        <Link href="/privacy" className="auth-home-link">
+          {locale === "zh" ? "隐私说明" : "Privacy"}
+        </Link>
       </div>
     </main>
   );

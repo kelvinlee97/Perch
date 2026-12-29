@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
 import { toast } from "sonner";
 import {
   Archive,
@@ -409,7 +415,15 @@ function TaskCaptureForm() {
   );
 }
 
-function TaskSection({ section, tasks }: { section: Section; tasks: Task[] }) {
+function TaskSection({
+  section,
+  tasks,
+  later,
+}: {
+  section: Section;
+  tasks: Task[];
+  later: Task[];
+}) {
   const copy = sectionCopy[section];
 
   return (
@@ -422,13 +436,24 @@ function TaskSection({ section, tasks }: { section: Section; tasks: Task[] }) {
         <ul className="task-list">
           {tasks.map((task) => <TaskRow key={task.id} task={task} />)}
         </ul>
-      ) : (
+      ) : later.length ? null : (
         <Empty className="task-empty">
           <EmptyHeader>
             <EmptyTitle>{copy.emptyTitle}</EmptyTitle>
             <EmptyDescription>{copy.emptyDescription}</EmptyDescription>
           </EmptyHeader>
         </Empty>
+      )}
+      {later.length > 0 && (
+        <>
+          <div className="task-section-heading task-later-heading">
+            <h2>之后</h2>
+            <span>{later.length}</span>
+          </div>
+          <ul className="task-list">
+            {later.map((task) => <TaskRow key={task.id} task={task} />)}
+          </ul>
+        </>
       )}
     </section>
   );
@@ -481,6 +506,9 @@ function WorkspaceSidebar({
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="workspace-sidebar-footer">
+        <SidebarMenuButton render={<Link href="/privacy" />}>
+          <span>隐私说明</span>
+        </SidebarMenuButton>
         <form action={signOut}>
           <SidebarMenuButton type="submit">
             <LogOut aria-hidden="true" />
@@ -492,7 +520,25 @@ function WorkspaceSidebar({
   );
 }
 
-export function TaskWorkspace({
+const subscribeToNothing = () => () => {};
+
+export function TaskWorkspace(props: { initialTasks: Task[]; error?: string }) {
+  // The server does not know the visitor's time zone, so dates and the
+  // today/later split are only rendered in the browser.
+  const inBrowser = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
+
+  return inBrowser ? (
+    <Workspace {...props} />
+  ) : (
+    <p className="workspace-loading" role="status">加载中…</p>
+  );
+}
+
+function Workspace({
   initialTasks,
   error,
 }: {
@@ -568,7 +614,11 @@ export function TaskWorkspace({
             />
           )}
 
-          <TaskSection section={activeSection} tasks={currentTasks} />
+          <TaskSection
+            section={activeSection}
+            tasks={currentTasks}
+            later={activeSection === "today" ? sections.later : []}
+          />
         </main>
       </SidebarInset>
       <Toaster position="bottom-right" />
