@@ -1,8 +1,10 @@
 # Perch Privacy Policy
 
-Last updated: July 28, 2026
+Last updated: December 29, 2026
 
-Perch is a local-first macOS application. The app does not require an account and does not collect, transmit, sell, or share personal data.
+This policy has two parts: the Mac app, described first, and the separate [web workspace](#web-workspace).
+
+The Perch Mac app is a local-first macOS application. The app does not require an account and does not collect, transmit, sell, or share personal data.
 
 ## Data stored on your Mac
 
@@ -27,7 +29,21 @@ Deleting the Perch app does not automatically delete its locally stored task dat
 
 ## Network access
 
-The current version of Perch does not send task data or app usage data over the internet.
+The current version of the Mac app does not send task data or app usage data over the internet.
+
+## Web workspace
+
+The web workspace is separate from the Mac app and does not sync with it.
+
+It stores:
+
+- Your email address and sign-in credentials, handled by Supabase Auth.
+- Your tasks: title, creation time, reminder time and status, stored in a Supabase database.
+- Session cookies that keep you signed in, your language choice in the browser's local storage, and a cookie remembering whether the sidebar is open.
+
+Supabase hosts accounts and data, and Vercel hosts the website. Both can technically access data they process, including ordinary server logs. Tasks are not end-to-end encrypted. Perch adds no analytics or advertising.
+
+You can delete tasks in the workspace. There is no self-service account deletion yet: to delete your account and its data, open a [GitHub issue](https://github.com/kelvinlee97/Perch/issues) asking for a private contact. Do not put personal data in the issue.
 
 ## Changes to this policy
 

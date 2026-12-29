@@ -31,10 +31,16 @@ export function dueTasks(tasks: Task[], now: Date): Task[] {
 
 export function workspaceSections(tasks: Task[], now: Date) {
     const due = dueTasks(tasks, now);
+    const tomorrow = new Date(now);
+    tomorrow.setHours(24, 0, 0, 0);
+    const scheduled = tasks.filter((task) => task.status === "today");
+    const isLater = (task: Task) =>
+        task.reminderAt !== null && new Date(task.reminderAt) >= tomorrow;
 
     return {
         inbox: tasks.filter((task) => task.status === "inbox"),
-        today: tasks.filter((task) => task.status === "today"),
+        today: scheduled.filter((task) => !isLater(task)),
+        later: scheduled.filter(isLater),
         completed: tasks.filter((task) => task.status === "completed"),
         dueTask: due[0] ?? null,
         additionalDueCount: Math.max(0, due.length - 1),

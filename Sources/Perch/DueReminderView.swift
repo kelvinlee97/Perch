@@ -89,7 +89,7 @@ final class DueReminderView: NSView {
             countLabel.bottomAnchor.constraint(equalTo: background.bottomAnchor, constant: -12),
             messageLabel.leadingAnchor.constraint(equalTo: countLabel.trailingAnchor, constant: 10),
             messageLabel.trailingAnchor.constraint(lessThanOrEqualTo: background.trailingAnchor, constant: -14),
-            messageLabel.centerYAnchor.constraint(equalTo: countLabel.centerYAnchor)
+            messageLabel.centerYAnchor.constraint(equalTo: countLabel.centerYAnchor),
         ])
     }
 

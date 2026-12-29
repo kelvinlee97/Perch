@@ -92,6 +92,17 @@ struct ReminderQueueTests {
         #expect(result == [earliest, later])
     }
 
+    @Test("Only reminders after today count as later")
+    func remindersAfterTodayAreLater() throws {
+        let calendar = Calendar.current
+        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 8, day: 25, hour: 15)))
+        let midnight = try #require(calendar.date(from: DateComponents(year: 2026, month: 8, day: 26)))
+
+        #expect(!task(title: "Tonight", reminderAt: midnight.addingTimeInterval(-60)).isLater(than: now, calendar: calendar))
+        #expect(task(title: "Tomorrow", reminderAt: midnight).isLater(than: now, calendar: calendar))
+        #expect(!task(title: "Overdue", reminderAt: now.addingTimeInterval(-86_400)).isLater(than: now, calendar: calendar))
+    }
+
     private func task(
         title: String,
         reminderAt: Date?,

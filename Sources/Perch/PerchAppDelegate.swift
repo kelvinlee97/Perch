@@ -10,6 +10,7 @@ final class PerchAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate 
     private var statusItem: NSStatusItem?
     private var taskRepository: TaskRepository?
     private var reminderTimer: Timer?
+    private var currentDay = Calendar.current.startOfDay(for: .now)
     private var presentedReminderSignature: String?
     private let shortcutStore = ShortcutStore()
     private let appPreferences = AppPreferences()
@@ -111,7 +112,7 @@ final class PerchAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate 
         alert.informativeText = [
             perchLocalized("1. 点击桌面右下角的小鸟，快速记下一件事。"),
             perchLocalized("2. 选择 10 分钟、今晚或明天，Perch 到时只提醒一件事。"),
-            perchLocalized("3. 需要专注时，从菜单栏打开“暂停提醒”，小鸟会安静下来。")
+            perchLocalized("3. 需要专注时，从菜单栏打开“暂停提醒”，小鸟会安静下来。"),
         ].joined(separator: "\n\n")
         alert.addButton(withTitle: perchLocalized("开始使用"))
         NSApp.activate(ignoringOtherApps: true)
@@ -189,8 +190,10 @@ final class PerchAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate 
         let mainMenu = NSMenu()
         let appMenuItem = NSMenuItem()
         let appMenu = NSMenu(title: "Perch")
-        appMenu.addItem(withTitle: perchLocalized("关于 Perch"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
-        let gettingStartedItem = appMenu.addItem(withTitle: perchLocalized("使用入门…"), action: #selector(showGettingStarted), keyEquivalent: "")
+        appMenu.addItem(
+            withTitle: perchLocalized("关于 Perch"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        let gettingStartedItem = appMenu.addItem(
+            withTitle: perchLocalized("使用入门…"), action: #selector(showGettingStarted), keyEquivalent: "")
         gettingStartedItem.target = self
         appMenu.addItem(.separator())
         let pauseItem = appMenu.addItem(withTitle: perchLocalized("暂停提醒"), action: #selector(toggleRemindersPaused), keyEquivalent: "")
@@ -430,6 +433,12 @@ final class PerchAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate 
     }
 
     @objc private func checkDueReminders() {
+        // Today and Later depend on the date, so redraw an open workspace after midnight.
+        let day = Calendar.current.startOfDay(for: .now)
+        if day != currentDay {
+            currentDay = day
+            (workspaceWindow?.contentView as? TodoWorkspaceView)?.reload()
+        }
         updateDueReminder()
     }
 
@@ -698,7 +707,9 @@ private final class TodoWorkspaceView: NSView {
         navigation.translatesAutoresizingMaskIntoConstraints = false
         sidebar.addSubview(navigation)
         Section.allCases.forEach { section in
-            let button = NSButton(title: section.title, image: NSImage(systemSymbolName: section.icon, accessibilityDescription: nil) ?? NSImage(), target: self, action: #selector(selectSection(_:)))
+            let button = NSButton(
+                title: section.title, image: NSImage(systemSymbolName: section.icon, accessibilityDescription: nil) ?? NSImage(),
+                target: self, action: #selector(selectSection(_:)))
             button.identifier = NSUserInterfaceItemIdentifier(section.title)
             button.imagePosition = .imageLeading
             button.contentTintColor = .secondaryLabelColor
@@ -818,8 +829,8 @@ private final class TodoWorkspaceView: NSView {
             brand.topAnchor.constraint(equalTo: sidebar.topAnchor, constant: 26),
             brandImage.widthAnchor.constraint(equalToConstant: 18),
             brandImage.heightAnchor.constraint(equalToConstant: 18),
-        navigation.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 16),
-        navigation.topAnchor.constraint(equalTo: brand.bottomAnchor, constant: 28),
+            navigation.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 16),
+            navigation.topAnchor.constraint(equalTo: brand.bottomAnchor, constant: 28),
             titleLabel.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 28),
             titleLabel.topAnchor.constraint(equalTo: content.topAnchor, constant: 30),
             titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: batchDeleteButton.leadingAnchor, constant: -12),
@@ -847,7 +858,7 @@ private final class TodoWorkspaceView: NSView {
             scrollView.topAnchor.constraint(equalTo: messageLabel.bottomAnchor, constant: 10),
             scrollView.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -20),
             taskStack.widthAnchor.constraint(equalTo: scrollView.contentView.widthAnchor),
-            taskStack.topAnchor.constraint(equalTo: scrollView.contentView.topAnchor)
+            taskStack.topAnchor.constraint(equalTo: scrollView.contentView.topAnchor),
         ])
 
         let settingsButton = NSButton(
@@ -892,7 +903,7 @@ private final class TodoWorkspaceView: NSView {
             settingsButton.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 16),
             settingsButton.bottomAnchor.constraint(equalTo: sidebar.bottomAnchor, constant: -20),
             settingsButton.widthAnchor.constraint(equalToConstant: 156),
-            settingsButton.heightAnchor.constraint(equalToConstant: 32)
+            settingsButton.heightAnchor.constraint(equalToConstant: 32),
         ])
     }
 
@@ -919,7 +930,8 @@ private final class TodoWorkspaceView: NSView {
     @objc private func toggleCompletedVisibility() {
         areCompletedHidden.toggle()
         sectionButtons[.completed]?.isHidden = areCompletedHidden
-        completedVisibilityButton.title = areCompletedHidden
+        completedVisibilityButton.title =
+            areCompletedHidden
             ? perchLocalized("显示已完成")
             : perchLocalized("隐藏已完成")
         if areCompletedHidden && selectedSection == .completed {
@@ -941,9 +953,10 @@ private final class TodoWorkspaceView: NSView {
     }
 
     @objc private func toggleSelectAll() {
-        let visibleIDs = Set(taskProvider()
-            .filter { $0.status == selectedSection.status }
-            .map(\.id))
+        let visibleIDs = Set(
+            taskProvider()
+                .filter { $0.status == selectedSection.status }
+                .map(\.id))
         if !visibleIDs.isEmpty && visibleIDs.isSubset(of: selectedTaskIDs) {
             selectedTaskIDs.subtract(visibleIDs)
         } else {
@@ -993,7 +1006,8 @@ private final class TodoWorkspaceView: NSView {
         }
         inputField.stringValue = ""
         messageLabel.textColor = .systemGreen
-        messageLabel.stringValue = reminder == .none
+        messageLabel.stringValue =
+            reminder == .none
             ? perchLocalized("收好了，随时可以回来处理。")
             : perchLocalized("记好了，到时我会提醒你。")
         selectedSection = reminder == .none ? .inbox : .today
@@ -1003,14 +1017,14 @@ private final class TodoWorkspaceView: NSView {
     private func refresh() {
         titleLabel.stringValue = selectedSection.title
         let tasks = taskProvider()
-        let sectionCount = tasks.filter { $0.status == selectedSection.status }.count
+        let sectionCount = tasks.filter { $0.status == selectedSection.status && !$0.isLater() }.count
         subtitleLabel.stringValue = subtitle(for: selectedSection, count: sectionCount)
         updateReminderButtons()
         updateCompanionMessage()
         selectedTaskIDs.formIntersection(Set(tasks.map(\.id)))
         updateBatchDeleteButton()
         Section.allCases.forEach { section in
-            let count = tasks.filter { $0.status == section.status }.count
+            let count = tasks.filter { $0.status == section.status && !$0.isLater() }.count
             sectionButtons[section]?.title = "\(section.title)  \(count)"
             sectionButtons[section]?.contentTintColor = section == selectedSection ? .controlAccentColor : .secondaryLabelColor
             sectionButtons[section]?.state = section == selectedSection ? .on : .off
@@ -1020,7 +1034,8 @@ private final class TodoWorkspaceView: NSView {
             $0.removeFromSuperview()
         }
 
-        let visibleTasks = tasks
+        let visibleTasks =
+            tasks
             .filter { $0.status == selectedSection.status }
             .sorted { $0.createdAt > $1.createdAt }
         selectionButton.isHidden = visibleTasks.isEmpty && !isSelecting
@@ -1041,7 +1056,15 @@ private final class TodoWorkspaceView: NSView {
             return
         }
 
-        visibleTasks.forEach { task in
+        let laterTasks = visibleTasks.filter { $0.isLater() }
+        let orderedTasks = visibleTasks.filter { !$0.isLater() } + laterTasks
+        orderedTasks.forEach { task in
+            if task.id == laterTasks.first?.id {
+                let heading = NSTextField(labelWithString: perchLocalized("之后"))
+                heading.font = .systemFont(ofSize: 13, weight: .semibold)
+                heading.textColor = .secondaryLabelColor
+                taskStack.addArrangedSubview(heading)
+            }
             let row = TaskRowView(
                 task: task,
                 isSelecting: isSelecting,
@@ -1071,14 +1094,17 @@ private final class TodoWorkspaceView: NSView {
     }
 
     private func updateBatchDeleteButton() {
-        batchDeleteButton.title = selectedTaskIDs.isEmpty
+        batchDeleteButton.title =
+            selectedTaskIDs.isEmpty
             ? perchLocalized("删除所选")
             : perchLocalized("删除所选 %d", selectedTaskIDs.count)
         batchDeleteButton.isEnabled = !selectedTaskIDs.isEmpty
-        let visibleIDs = Set(taskProvider()
-            .filter { $0.status == selectedSection.status }
-            .map(\.id))
-        selectAllButton.title = !visibleIDs.isEmpty && visibleIDs.isSubset(of: selectedTaskIDs)
+        let visibleIDs = Set(
+            taskProvider()
+                .filter { $0.status == selectedSection.status }
+                .map(\.id))
+        selectAllButton.title =
+            !visibleIDs.isEmpty && visibleIDs.isSubset(of: selectedTaskIDs)
             ? perchLocalized("取消全选")
             : perchLocalized("全选")
         selectAllButton.isEnabled = !visibleIDs.isEmpty
@@ -1104,9 +1130,10 @@ private final class TodoWorkspaceView: NSView {
         switch section {
         case .inbox: count == 0 ? perchLocalized("随手收集，稍后安排") : perchLocalized("%d 件想法等待安排", count)
         case .today: count == 0 ? perchLocalized("留白也是计划的一部分") : perchLocalized("今天还有 %d 件事", count)
-        case .completed: count == 0
-            ? perchLocalized("你的每一点进展都会留在这里")
-            : perchLocalized("已经完成 %d 件，做得很好", count)
+        case .completed:
+            count == 0
+                ? perchLocalized("你的每一点进展都会留在这里")
+                : perchLocalized("已经完成 %d 件，做得很好", count)
         }
     }
 
@@ -1135,18 +1162,18 @@ private final class TodoWorkspaceView: NSView {
             messages = [
                 perchLocalized("今天也辛苦啦。"),
                 perchLocalized("我在这里，慢慢来。"),
-                perchLocalized("空下来时，记得伸个懒腰。")
+                perchLocalized("空下来时，记得伸个懒腰。"),
             ]
         } else if hour >= 22 || hour < 7 {
             messages = [
                 perchLocalized("很晚啦，剩下的明天再接住。"),
-                perchLocalized("先休息，我会替你记着。")
+                perchLocalized("先休息，我会替你记着。"),
             ]
         } else {
             messages = [
                 perchLocalized("一次只做一件，就很好。"),
                 perchLocalized("我替你记着，你安心向前。"),
-                perchLocalized("完成小事，也值得开心。")
+                perchLocalized("完成小事，也值得开心。"),
             ]
         }
         let next = messages.randomElement() ?? perchLocalized("我在这里。")
@@ -1216,7 +1243,8 @@ private final class TaskRowView: NSView {
 
         let completeButton = NSButton(
             image: NSImage(
-                systemSymbolName: isSelecting ? (isSelected ? "checkmark.circle.fill" : "circle") : (task.status == .completed ? "checkmark.circle.fill" : "circle"),
+                systemSymbolName: isSelecting
+                    ? (isSelected ? "checkmark.circle.fill" : "circle") : (task.status == .completed ? "checkmark.circle.fill" : "circle"),
                 accessibilityDescription: isSelecting
                     ? perchLocalized("选择待办")
                     : (task.status == .completed ? perchLocalized("恢复待办") : perchLocalized("完成待办"))
@@ -1253,7 +1281,9 @@ private final class TaskRowView: NSView {
         reminder.translatesAutoresizingMaskIntoConstraints = false
         addSubview(reminder)
 
-        let actions = NSButton(image: NSImage(systemSymbolName: "ellipsis", accessibilityDescription: perchLocalized("待办操作")) ?? NSImage(), target: self, action: #selector(showActions(_:)))
+        let actions = NSButton(
+            image: NSImage(systemSymbolName: "ellipsis", accessibilityDescription: perchLocalized("待办操作")) ?? NSImage(), target: self,
+            action: #selector(showActions(_:)))
         actions.bezelStyle = .inline
         actions.isHidden = isSelecting
         actions.translatesAutoresizingMaskIntoConstraints = false
@@ -1274,7 +1304,7 @@ private final class TaskRowView: NSView {
             actions.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
             actions.centerYAnchor.constraint(equalTo: centerYAnchor),
             actions.widthAnchor.constraint(equalToConstant: 28),
-            reminder.widthAnchor.constraint(greaterThanOrEqualToConstant: 50)
+            reminder.widthAnchor.constraint(greaterThanOrEqualToConstant: 50),
         ])
 
         let separator = NSView()
@@ -1286,7 +1316,7 @@ private final class TaskRowView: NSView {
             separator.leadingAnchor.constraint(equalTo: title.leadingAnchor),
             separator.trailingAnchor.constraint(equalTo: trailingAnchor),
             separator.bottomAnchor.constraint(equalTo: bottomAnchor),
-            separator.heightAnchor.constraint(equalToConstant: 1)
+            separator.heightAnchor.constraint(equalToConstant: 1),
         ])
     }
 

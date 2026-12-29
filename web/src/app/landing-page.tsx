@@ -143,6 +143,7 @@ export function LandingPage() {
       <footer className="landing-footer">
         <Brand compact homeLabel={content.brandLabel} />
         <span>{content.footer}</span>
+        <Link href="/privacy">{locale === "zh" ? "隐私说明" : "Privacy"}</Link>
       </footer>
     </main>
   );
